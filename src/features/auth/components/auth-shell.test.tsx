@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { AuthCard } from "./auth-card";
+import { AuthCard, AuthCardLoading } from "./auth-card";
 import { AuthShell } from "./auth-shell";
 
 describe("AuthShell", () => {
@@ -45,5 +45,12 @@ describe("AuthCard", () => {
   it("can have no subtitle", () => {
     render(<AuthCard title="Confirmez votre identité">x</AuthCard>);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Confirmez votre identité");
+  });
+});
+
+describe("AuthCardLoading", () => {
+  it("announces what is loading", () => {
+    render(<AuthCardLoading label="Vérification de votre session…" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Vérification de votre session…");
   });
 });

@@ -1,14 +1,25 @@
 import { getIntlayer } from "intlayer";
-import { AuthCard } from "@/features/auth/components/auth-card";
+import { Suspense } from "react";
+import { LoginCard } from "@/features/auth/components/login-card";
+import { RedirectWhenSignedIn } from "@/features/auth/components/redirect-when-signed-in";
 import { getAppLocale } from "@/i18n/app-locale";
+import { localizedPath } from "@/i18n/locale";
 
-// Step 3: shell only. Step 4 replaces the body with the sign-in / sign-up tabs.
 export default async function LoginPage() {
-  const { signIn } = getIntlayer("auth", await getAppLocale());
+  const locale = await getAppLocale();
+  const accountHref = localizedPath(locale, "/account");
 
   return (
-    <AuthCard title={signIn.title} subtitle={signIn.subtitle}>
-      {null}
-    </AuthCard>
+    <>
+      {/* The card is static; only the session check waits for the request. */}
+      <Suspense fallback={null}>
+        <RedirectWhenSignedIn accountHref={accountHref} />
+      </Suspense>
+      <LoginCard
+        text={getIntlayer("auth", locale)}
+        accountHref={accountHref}
+        forgotPasswordHref={localizedPath(locale, "/forgot-password")}
+      />
+    </>
   );
 }

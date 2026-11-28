@@ -1,4 +1,4 @@
-type SimpleAuthErrorType =
+export type SimpleAuthErrorType =
   | "invalidCredentials"
   | "emailTaken"
   | "passwordTooShort"
@@ -65,3 +65,7 @@ export class AuthRequestError extends Error {
     this.kind = kind;
   }
 }
+
+/** Kind of anything a mutation may reject with; unexpected values are `unknown`. */
+export const getErrorKind = (error: unknown): AuthErrorKind =>
+  error instanceof AuthRequestError ? error.kind : { type: "unknown" };

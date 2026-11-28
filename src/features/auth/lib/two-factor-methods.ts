@@ -13,14 +13,16 @@ const isTwoFactorMethod = (value: string): value is TwoFactorMethod =>
 const normalize = (methods: readonly TwoFactorMethod[]): TwoFactorMethod[] =>
   TWO_FACTOR_METHODS.filter((method) => methods.includes(method));
 
-/** Reads the methods kept in the URL; `null` when missing or not a valid list. */
-export const parseTwoFactorMethods = (raw: string | null | undefined): TwoFactorMethod[] | null => {
-  if (!raw) return null;
-  const values = raw.split(",");
+/** Validates a list of methods (from the sign-in response); `null` when empty or containing an unknown method. */
+export const toTwoFactorMethods = (values: readonly string[]): TwoFactorMethod[] | null => {
   if (!values.every(isTwoFactorMethod)) return null;
   const methods = normalize(values);
   return methods.length > 0 ? methods : null;
 };
+
+/** Reads the methods kept in the URL; `null` when missing or not a valid list. */
+export const parseTwoFactorMethods = (raw: string | null | undefined): TwoFactorMethod[] | null =>
+  raw ? toTwoFactorMethods(raw.split(",")) : null;
 
 export const serializeTwoFactorMethods = (methods: readonly TwoFactorMethod[]): string => normalize(methods).join(",");
 

@@ -1,6 +1,6 @@
 # Auth feature — implementation plan
 
-Status: **v3 approved — steps 0 to 3 done**. Findings and notes in §7.
+Status: **v3 approved — steps 0 to 4 done**. Findings and notes in §7.
 
 Sources read: `Cas pratique.pdf`, `README.md`, `claude.md`, `AGENTS.md`, `package.json`, `bun.lock`, every file under `src/`, `prisma/schema.prisma`, `prisma/seed.ts`, configs, Figma exports (10 screens + overview, incl. email template and company card component).
 To read at step 0: `node_modules/next/dist/docs/` (required by AGENTS.md; deps not installed yet).
@@ -299,6 +299,22 @@ Routing and layout: `src/proxy.ts` (Intlayer), root layouts `app/[locale]/layout
 - **Logo** = vector placeholder (`components/brand/stolos-logo.tsx`, ASSUME-9) until the export arrives.
 - `tsconfig.json` includes `.intlayer/**/*.ts` (generated locale types); TanStack mutations never retry (a retry would burn a code attempt or hit the rate limit).
 - Tests: 116 unit (incl. locale helper in a Node environment, shell/card a11y), 10 Playwright (routing, 404, `/code` and `/api` untouched). A "regression" on `/code` was only the stopped Postgres container (`ECONNREFUSED`) — `bun run db:up` is needed after a reboot.
+
+### Step 4 notes (done)
+
+`LoginCard` (tabs, WAI-ARIA keyboard pattern) with `SignInForm` / `SignUpForm`, `/{locale}/account` (in the same shell, ASSUME-7) with `SignOutButton`; `/login` sends signed-in visitors to `/account`. Decisions (**TECH**):
+
+- **`authClient` results are typed `any`** (checked with a type probe), so `callAuth` treats them as untrusted: Zod-parses `{ data, error }` and the payload, reads `X-Retry-After` through `fetchOptions.onError`, and turns network failures and unexpected shapes into `unknown`. Request functions live in `lib/auth-requests.ts`; hooks are thin `useMutation` wrappers.
+- **Texts as props**: pages read `getIntlayer(key, locale)` on the server and pass plain strings (`LoginText`, `AccountText`); `{seconds}` / `{name}` placeholders filled by `formatMessage`. Keeps `/fr/login` prerendered and components testable (Intlayer cannot load under jsdom).
+- **Session guard** (TECH-10): `server/current-user.ts` (`server-only`) calls `auth.api.getSession` with the request headers and returns only `{ name, email }`; anything unexpected counts as signed out. Read at request time inside `Suspense` — **not** `use cache: private`, whose 5-min client cache could show the account after sign-out. `/fr/login` and `/fr/account` are partial prerenders: static shell + streamed session check.
+- **Sign-out** = full page load to `/login` (`lib/browser-navigation.ts`), so no signed-in screen survives in the router cache or kept-alive routes. Sign-in success resets the form before navigating for the same reason.
+- **Errors**: wrong credentials and unknown → alert above the button; email taken / password refused → under the field; 429 → alert with a live countdown and the submit disabled (cooldown actions `sign-in`, `sign-up`, kept across reload). Raw server or Zod messages are never displayed (`getFieldErrorMessage` falls back to the generic text).
+- **2FA hand-off** (TECH-2): sign-in with `twoFactorRedirect` → `router.replace("?step=verify&methods=…")`. The verify screen itself is step 5; until then the form stays visible.
+- Field labels "Adresse courriel" / "Mot de passe" / "Confirmer le mot de passe" are my reading of Figma — to check in step 8.
+- Vitest aliases `server-only` to Next's own empty server stub (no new dependency).
+- **E2E isolation**: Better-Auth rate-limits sign-in per IP taken from `X-Forwarded-For`; each test sends its own address. Observation for the report: the provided server trusts that header, so a client can pick its rate-limit bucket (server config is protected — not changed).
+- To fix in step 8: sign-up with three field errors is taller than 900 px (page scrolls).
+- Tests: 176 unit/component, 18 Playwright (sign-in, sign-out, guard, wrong credentials, 429 countdown, 2FA hand-off, tabs without reload, sign-up, email taken). Mutation check: removing the 429 disable, the email-taken field error or arrow-key navigation each fails its test.
 
 ---
 

@@ -5,7 +5,20 @@ import {
   parseTwoFactorMethods,
   serializeTwoFactorMethods,
   shouldTryNextVerifier,
+  toTwoFactorMethods,
 } from "./two-factor-methods";
+
+describe("toTwoFactorMethods", () => {
+  it("reads the methods returned by sign-in", () => {
+    expect(toTwoFactorMethods(["totp"])).toEqual(["totp"]);
+    expect(toTwoFactorMethods(["otp", "totp"])).toEqual(["totp", "otp"]);
+  });
+
+  it("rejects an empty list or unknown methods", () => {
+    expect(toTwoFactorMethods([])).toBeNull();
+    expect(toTwoFactorMethods(["totp", "sms"])).toBeNull();
+  });
+});
 
 describe("parseTwoFactorMethods", () => {
   it("reads the methods kept in the URL", () => {

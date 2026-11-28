@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AuthRequestError, parseRetryAfter, toAuthErrorKind } from "./auth-error";
+import { AuthRequestError, getErrorKind, parseRetryAfter, toAuthErrorKind } from "./auth-error";
 
 describe("toAuthErrorKind", () => {
   it.each([
@@ -60,5 +60,16 @@ describe("AuthRequestError", () => {
     expect(error).toBeInstanceOf(Error);
     expect(error.kind).toEqual({ type: "invalidCode" });
     expect(error.message).toBe("invalidCode");
+  });
+});
+
+describe("getErrorKind", () => {
+  it("reads the kind of an AuthRequestError", () => {
+    expect(getErrorKind(new AuthRequestError({ type: "invalidCode" }))).toEqual({ type: "invalidCode" });
+  });
+
+  it("treats any other thrown value as unknown", () => {
+    expect(getErrorKind(new TypeError("Failed to fetch"))).toEqual({ type: "unknown" });
+    expect(getErrorKind("boom")).toEqual({ type: "unknown" });
   });
 });

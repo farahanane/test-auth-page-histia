@@ -1,5 +1,8 @@
-/** Actions whose resend the server limits (README: 30 s, enforced by Better-Auth's rate limiter). */
-export type CooldownAction = "mfa-email-code" | "password-reset";
+/**
+ * Actions the server rate-limits: resends (README: 30 s) and sign-in / sign-up attempts (after a 429,
+ * for the `X-Retry-After` delay).
+ */
+export type CooldownAction = "mfa-email-code" | "password-reset" | "sign-in" | "sign-up";
 
 export type CooldownStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
