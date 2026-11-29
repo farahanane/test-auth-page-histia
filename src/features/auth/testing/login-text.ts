@@ -2,6 +2,34 @@ import type { LoginText } from "../auth-text";
 
 /** French texts used by component tests (the real ones come from `auth.content.ts`). */
 export const loginText: LoginText = {
+  loading: "Chargement…",
+  twoFactor: {
+    title: "Confirmez votre identité",
+    codeLabel: "Code de vérification",
+    digitLabel: "Chiffre {position} sur 6",
+    instructions: {
+      app: "Saisissez le code à six chiffres affiché dans votre application d'authentification.",
+      appAndEmail:
+        "Saisissez le code à six chiffres envoyé à l'adresse courriel de votre compte, ou le code affiché dans votre application d'authentification.",
+      email: "Saisissez le code à six chiffres envoyé à l'adresse courriel de votre compte. S'il expire, demandez un nouveau code.",
+    },
+    useRecoveryCode: "Utiliser un code de récupération",
+    sendEmailCode: "Envoyer un code par courriel",
+    resendEmailCode: "Renvoyer un code",
+    countdown: "({seconds}s)",
+    emailCodeSent: "Un code a été envoyé à l'adresse courriel de votre compte.",
+    recovery: {
+      instructions: "Saisissez un code de récupération",
+      label: "Code de récupération",
+      submit: "Valider et se connecter",
+      useVerificationCode: "Utiliser un code de vérification",
+      hint: "Chaque code est à usage unique.",
+    },
+  },
+  restartNotices: {
+    expired: "Votre tentative de connexion a expiré. Connectez-vous à nouveau.",
+    tooManyAttempts: "Trop d'essais. Connectez-vous à nouveau.",
+  },
   tabs: { label: "Connexion ou inscription", signIn: "Connexion", signUp: "Inscription" },
   signIn: {
     title: "Ravi de vous revoir sur Stolos !",

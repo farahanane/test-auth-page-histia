@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { authClientMock as client, failWith, okResult } from "../testing/auth-client-mock";
 import { AuthRequestError } from "./auth-error";
-import { signInWithEmail, signOut, signUpWithEmail } from "./auth-requests";
+import {
+  sendEmailCode,
+  signInWithEmail,
+  signOut,
+  signUpWithEmail,
+  verifyRecoveryCode,
+  verifyTwoFactorCode,
+} from "./auth-requests";
 
-const client = vi.hoisted(() => ({ signInEmail: vi.fn(), signUpEmail: vi.fn(), signOut: vi.fn() }));
-
-vi.mock("@/lib/auth-client", () => ({
-  authClient: {
-    signIn: { email: client.signInEmail },
-    signUp: { email: client.signUpEmail },
-    signOut: client.signOut,
-  },
-}));
+vi.mock("@/lib/auth-client", async () => (await import("../testing/auth-client-mock")).authClientModule());
 
 const user = { id: "u1", email: "jane.doe@example.com", name: "jane.doe" };
 
@@ -91,5 +91,69 @@ describe("signOut", () => {
     client.signOut.mockResolvedValue({ data: null, error: { status: 500 } });
 
     await expect(signOut()).rejects.toMatchObject({ kind: { type: "unknown" } });
+  });
+});
+
+describe("verifyTwoFactorCode", () => {
+  it("verifies an app code", async () => {
+    client.verifyTotp.mockResolvedValue(okResult);
+    await expect(verifyTwoFactorCode({ code: "123456", verifiers: ["totp"] })).resolves.toBeUndefined();
+    expect(client.verifyTotp).toHaveBeenCalledWith(expect.objectContaining({ code: "123456" }));
+    expect(client.verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it("verifies an email code", async () => {
+    client.verifyOtp.mockResolvedValue(okResult);
+    await verifyTwoFactorCode({ code: "123456", verifiers: ["otp"] });
+    expect(client.verifyOtp).toHaveBeenCalledWith(expect.objectContaining({ code: "123456" }));
+  });
+
+  it("falls back to the app code when the email code is wrong (app + email)", async () => {
+    client.verifyOtp.mockImplementation(failWith({ status: 401, code: "INVALID_CODE" }));
+    client.verifyTotp.mockResolvedValue(okResult);
+    await expect(verifyTwoFactorCode({ code: "123456", verifiers: ["otp", "totp"] })).resolves.toBeUndefined();
+    expect(client.verifyTotp).toHaveBeenCalledOnce();
+  });
+
+  it("stops on an error the next verifier cannot fix", async () => {
+    client.verifyOtp.mockImplementation(failWith({ status: 401, code: "INVALID_TWO_FACTOR_COOKIE" }));
+    await expect(verifyTwoFactorCode({ code: "123456", verifiers: ["otp", "totp"] })).rejects.toMatchObject({
+      kind: { type: "twoFactorExpired" },
+    });
+    expect(client.verifyTotp).not.toHaveBeenCalled();
+  });
+
+  it("reports the last verifier's error when every verifier refuses the code", async () => {
+    client.verifyOtp.mockImplementation(failWith({ status: 400, code: "OTP_HAS_EXPIRED" }));
+    client.verifyTotp.mockImplementation(failWith({ status: 401, code: "INVALID_CODE" }));
+    await expect(verifyTwoFactorCode({ code: "123456", verifiers: ["otp", "totp"] })).rejects.toMatchObject({
+      kind: { type: "invalidCode" },
+    });
+  });
+});
+
+describe("sendEmailCode", () => {
+  it("asks the server for an email code", async () => {
+    client.sendOtp.mockResolvedValue(okResult);
+    await expect(sendEmailCode()).resolves.toBeUndefined();
+    expect(client.sendOtp).toHaveBeenCalledOnce();
+  });
+
+  it("reports the server's resend delay", async () => {
+    client.sendOtp.mockImplementation(failWith({ status: 429 }, { "X-Retry-After": "21" }));
+    await expect(sendEmailCode()).rejects.toMatchObject({ kind: { type: "rateLimited", retryAfterSeconds: 21 } });
+  });
+});
+
+describe("verifyRecoveryCode", () => {
+  it("sends the recovery code as given", async () => {
+    client.verifyBackupCode.mockResolvedValue(okResult);
+    await expect(verifyRecoveryCode("abcde-12345")).resolves.toBeUndefined();
+    expect(client.verifyBackupCode).toHaveBeenCalledWith(expect.objectContaining({ code: "abcde-12345" }));
+  });
+
+  it("throws when the code is refused", async () => {
+    client.verifyBackupCode.mockImplementation(failWith({ status: 401, code: "INVALID_BACKUP_CODE" }));
+    await expect(verifyRecoveryCode("abcde-12345")).rejects.toMatchObject({ kind: { type: "invalidRecoveryCode" } });
   });
 });

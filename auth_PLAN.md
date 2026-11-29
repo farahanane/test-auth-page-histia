@@ -1,6 +1,6 @@
 # Auth feature — implementation plan
 
-Status: **v3 approved — steps 0 to 4 done**. Findings and notes in §7.
+Status: **v3 approved — steps 0 to 5 done**. Findings and notes in §7.
 
 Sources read: `Cas pratique.pdf`, `README.md`, `claude.md`, `AGENTS.md`, `package.json`, `bun.lock`, every file under `src/`, `prisma/schema.prisma`, `prisma/seed.ts`, configs, Figma exports (10 screens + overview, incl. email template and company card component).
 To read at step 0: `node_modules/next/dist/docs/` (required by AGENTS.md; deps not installed yet).
@@ -315,6 +315,19 @@ Routing and layout: `src/proxy.ts` (Intlayer), root layouts `app/[locale]/layout
 - **E2E isolation**: Better-Auth rate-limits sign-in per IP taken from `X-Forwarded-For`; each test sends its own address. Observation for the report: the provided server trusts that header, so a client can pick its rate-limit bucket (server config is protected — not changed).
 - To fix in step 8: sign-up with three field errors is taller than 900 px (page scrolls).
 - Tests: 176 unit/component, 18 Playwright (sign-in, sign-out, guard, wrong credentials, 429 countdown, 2FA hand-off, tabs without reload, sign-up, email taken). Mutation check: removing the 429 disable, the email-taken field error or arrow-key navigation each fails its test.
+
+### Step 5 notes (done)
+
+`LoginFlow` (reads the URL) → `LoginCard` or `TwoFactorCard` (`TwoFactorCodeStep` / `RecoveryCodeForm`); `useEmailCodeSender`; `lib/two-factor-step.ts` (URL contract). Decisions (**TECH**):
+
+- **URL contract** (TECH-2): `?step=verify&methods=totp,otp`, plus `&emailCode=sent` once an app + email account requested a code, so CLAR-6's verifier order survives a reload. Invalid values → sign-in form.
+- **No flash on reload**: `LoginFlow` uses `useSearchParams` inside `Suspense`; because the page also reads the session, Next renders it on the server with the real search params (Next 16 `useSearchParams` docs). The static shell only holds a loading card.
+- **Navigation lives in `LoginFlow`**; `LoginCard` now reports `onSignedIn` / `onTwoFactorRequired`.
+- **Errors**: wrong / expired code → under the boxes, boxes cleared and refocused (remount). `INVALID_TWO_FACTOR_COOKIE` → back to sign-in with a notice (ASSUME-6, **without** prefilling the email: it is not kept anywhere). Too many attempts: email code → "request a new code"; app or recovery code → back to sign-in (F2: Better-Auth deletes the attempt). Refused recovery code → under the field.
+- **Email code**: confirmation message after each send (not in Figma); 429 only sets the countdown from `X-Retry-After` (the previous code is still valid). Auto-send (email only) lives in `TwoFactorCard`, so switching to the recovery code and back does not send again; guarded against Strict Mode and skipped during a cooldown (TECH-7).
+- Text: Figma's "Renvoyer un code (30s)" = label + `({seconds}s)`; the start of the email-only instruction ("Saisissez le code à six chiffres envoyé…") is my completion of the Figma text I had — to check in step 8.
+- Tests: 220 unit/component, 25 Playwright (real codes read from `/code`: app code, wrong code, paste from box 4, email-only auto-send + countdown after reload without a new code, app + email by email, recovery code once + back, stale step).
+- **Mutation check found two weak tests**, now fixed: (1) Strict Mode nested inside the test wrapper does not double-run effects, so the "sent once" test proved nothing — `renderWithQuery({ strict })` now uses Testing Library's root-level `reactStrictMode`; (2) the "no resend during cooldown" test asserted before the async send could happen — it now flushes first. Both mutations are caught now, as are the verifier order and the box reset.
 
 ---
 

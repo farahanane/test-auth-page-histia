@@ -1,10 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { LoginText } from "../auth-text";
-import { serializeTwoFactorMethods, type TwoFactorMethod } from "../lib/two-factor-methods";
+import type { TwoFactorMethod } from "../lib/two-factor-methods";
 import { AuthCard } from "./auth-card";
 import { LegalLinks } from "./legal-links";
 import { SignInForm } from "./sign-in-form";
@@ -16,13 +15,16 @@ const TABS: readonly LoginTab[] = ["signIn", "signUp"];
 
 interface LoginCardProps {
   text: LoginText;
-  accountHref: string;
   forgotPasswordHref: string;
+  /** Message carried over from the second step (e.g. the attempt expired). */
+  notice?: string;
+  /** Sign-in without 2FA, or sign-up: the session is open. */
+  onSignedIn: () => void;
+  onTwoFactorRequired: (methods: TwoFactorMethod[]) => void;
 }
 
 /** One card for sign-in and sign-up, switched with tabs (no navigation). */
-export const LoginCard = ({ text, accountHref, forgotPasswordHref }: LoginCardProps) => {
-  const router = useRouter();
+export const LoginCard = ({ text, forgotPasswordHref, notice, onSignedIn, onTwoFactorRequired }: LoginCardProps) => {
   const [activeTab, setActiveTab] = useState<LoginTab>("signIn");
   const tabRefs = useRef<Partial<Record<LoginTab, HTMLButtonElement>>>({});
   const id = useId();
@@ -58,10 +60,6 @@ export const LoginCard = ({ text, accountHref, forgotPasswordHref }: LoginCardPr
     const nextTab = TABS[nextIndex];
     if (nextTab) selectTab(nextTab);
   };
-
-  const goToAccount = () => router.replace(accountHref);
-  const openTwoFactorStep = (methods: TwoFactorMethod[]) =>
-    router.replace(`?step=verify&methods=${serializeTwoFactorMethods(methods)}`);
 
   const heading = text[activeTab];
 
@@ -99,11 +97,12 @@ export const LoginCard = ({ text, accountHref, forgotPasswordHref }: LoginCardPr
             <SignInForm
               text={text}
               forgotPasswordHref={forgotPasswordHref}
-              onSignedIn={goToAccount}
-              onTwoFactorRequired={openTwoFactorStep}
+              notice={notice}
+              onSignedIn={onSignedIn}
+              onTwoFactorRequired={onTwoFactorRequired}
             />
           ) : (
-            <SignUpForm text={text} onSignedUp={goToAccount} />
+            <SignUpForm text={text} onSignedUp={onSignedIn} />
           )}
         </div>
         <LegalLinks text={text.legal} />

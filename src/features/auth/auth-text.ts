@@ -1,5 +1,7 @@
 import type { AuthErrorMessages } from "./lib/auth-error-message";
 import type { ValidationMessageKey } from "./lib/schemas";
+import type { TwoFactorMode } from "./lib/two-factor-methods";
+import type { TwoFactorRestartReason } from "./lib/two-factor-step";
 
 /**
  * Translated texts the client components receive as props, from `auth.content.ts` read on the server.
@@ -32,9 +34,36 @@ export interface AccountText {
   loading: string;
 }
 
+export interface RecoveryCodeText {
+  instructions: string;
+  label: string;
+  submit: string;
+  useVerificationCode: string;
+  hint: string;
+}
+
+export interface TwoFactorText {
+  title: string;
+  codeLabel: string;
+  /** Contains a `{position}` placeholder. */
+  digitLabel: string;
+  instructions: Record<TwoFactorMode, string>;
+  useRecoveryCode: string;
+  sendEmailCode: string;
+  resendEmailCode: string;
+  /** Contains a `{seconds}` placeholder. */
+  countdown: string;
+  emailCodeSent: string;
+  recovery: RecoveryCodeText;
+}
+
 export interface LoginText extends AuthFormText {
+  loading: string;
   tabs: { label: string; signIn: string; signUp: string };
   signIn: { title: string; subtitle: string; forgotPassword: string; submit: string };
   signUp: { title: string; subtitle: string; submit: string };
   legal: { label: string; terms: string; privacy: string };
+  twoFactor: TwoFactorText;
+  /** Shown on the sign-in form when the second step sends the user back to it. */
+  restartNotices: Record<TwoFactorRestartReason, string>;
 }

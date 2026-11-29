@@ -3,6 +3,51 @@ import { type Dictionary, t } from "intlayer";
 const authContent = {
   key: "auth",
   content: {
+    loading: t({ fr: "Chargement…", en: "Loading…" }),
+    twoFactor: {
+      title: t({ fr: "Confirmez votre identité", en: "Confirm your identity" }),
+      codeLabel: t({ fr: "Code de vérification", en: "Verification code" }),
+      digitLabel: t({ fr: "Chiffre {position} sur 6", en: "Digit {position} of 6" }),
+      instructions: {
+        app: t({
+          fr: "Saisissez le code à six chiffres affiché dans votre application d'authentification.",
+          en: "Enter the six-digit code shown in your authenticator app.",
+        }),
+        appAndEmail: t({
+          fr: "Saisissez le code à six chiffres envoyé à l'adresse courriel de votre compte, ou le code affiché dans votre application d'authentification.",
+          en: "Enter the six-digit code sent to your account's email address, or the code shown in your authenticator app.",
+        }),
+        email: t({
+          fr: "Saisissez le code à six chiffres envoyé à l'adresse courriel de votre compte. S'il expire, demandez un nouveau code.",
+          en: "Enter the six-digit code sent to your account's email address. If it expires, request a new code.",
+        }),
+      },
+      useRecoveryCode: t({ fr: "Utiliser un code de récupération", en: "Use a recovery code" }),
+      sendEmailCode: t({ fr: "Envoyer un code par courriel", en: "Send a code by email" }),
+      resendEmailCode: t({ fr: "Renvoyer un code", en: "Resend a code" }),
+      countdown: t({ fr: "({seconds}s)", en: "({seconds}s)" }),
+      emailCodeSent: t({
+        fr: "Un code a été envoyé à l'adresse courriel de votre compte.",
+        en: "A code has been sent to your account's email address.",
+      }),
+      recovery: {
+        instructions: t({ fr: "Saisissez un code de récupération", en: "Enter a recovery code" }),
+        label: t({ fr: "Code de récupération", en: "Recovery code" }),
+        submit: t({ fr: "Valider et se connecter", en: "Confirm and sign in" }),
+        useVerificationCode: t({ fr: "Utiliser un code de vérification", en: "Use a verification code" }),
+        hint: t({ fr: "Chaque code est à usage unique.", en: "Each code can only be used once." }),
+      },
+    },
+    restartNotices: {
+      expired: t({
+        fr: "Votre tentative de connexion a expiré. Connectez-vous à nouveau.",
+        en: "Your sign-in attempt has expired. Please sign in again.",
+      }),
+      tooManyAttempts: t({
+        fr: "Trop d'essais avec ce code. Connectez-vous à nouveau.",
+        en: "Too many attempts with this code. Please sign in again.",
+      }),
+    },
     tabs: {
       label: t({ fr: "Connexion ou inscription", en: "Sign in or sign up" }),
       signIn: t({ fr: "Connexion", en: "Sign in" }),

@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { authClient } from "@/lib/auth-client";
+import { AuthRequestError, getErrorKind } from "./auth-error";
 import { callAuth } from "./call-auth";
 import { nameFromEmail } from "./name-from-email";
 import type { SignInValues, SignUpValues } from "./schemas";
-import { type TwoFactorMethod, toTwoFactorMethods } from "./two-factor-methods";
+import { shouldTryNextVerifier, type TwoFactorMethod, toTwoFactorMethods } from "./two-factor-methods";
 
 export type SignInOutcome = { status: "signedIn" } | { status: "twoFactorRequired"; methods: TwoFactorMethod[] };
 
@@ -36,4 +37,43 @@ export const signUpWithEmail = async ({ email, password }: Pick<SignUpValues, "e
 
 export const signOut = async (): Promise<void> => {
   await callAuth((fetchOptions) => authClient.signOut({ fetchOptions }), z.unknown());
+};
+
+// The second-step calls rely on Better-Auth's httpOnly 2FA cookie; a success opens the session.
+
+export const sendEmailCode = async (): Promise<void> => {
+  await callAuth((fetchOptions) => authClient.twoFactor.sendOtp({ fetchOptions }), z.unknown());
+};
+
+const verifyWith = (method: TwoFactorMethod, code: string) =>
+  callAuth(
+    (fetchOptions) =>
+      method === "totp"
+        ? authClient.twoFactor.verifyTotp({ code, fetchOptions })
+        : authClient.twoFactor.verifyOtp({ code, fetchOptions }),
+    z.unknown(),
+  );
+
+/** Tries each verifier in order; moves on only when the next one may still accept the code. */
+export const verifyTwoFactorCode = async ({
+  code,
+  verifiers,
+}: {
+  code: string;
+  verifiers: readonly TwoFactorMethod[];
+}): Promise<void> => {
+  for (const [index, method] of verifiers.entries()) {
+    try {
+      await verifyWith(method, code);
+      return;
+    } catch (error) {
+      const isLast = index === verifiers.length - 1;
+      if (isLast || !shouldTryNextVerifier(getErrorKind(error))) throw error;
+    }
+  }
+  throw new AuthRequestError({ type: "unknown" });
+};
+
+export const verifyRecoveryCode = async (code: string): Promise<void> => {
+  await callAuth((fetchOptions) => authClient.twoFactor.verifyBackupCode({ code, fetchOptions }), z.unknown());
 };

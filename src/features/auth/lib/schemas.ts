@@ -74,3 +74,5 @@ export type SignUpValues = z.infer<typeof signUpSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 export type RecoveryCodeValues = z.infer<typeof recoveryCodeSchema>;
+/** What the user types, before trimming and dash normalization. */
+export type RecoveryCodeInput = z.input<typeof recoveryCodeSchema>;

@@ -7,6 +7,7 @@ export const FIELD_SERVER_ERRORS = [
   "emailTaken",
   "passwordTooShort",
   "passwordTooLong",
+  "invalidRecoveryCode",
 ] as const satisfies readonly SimpleAuthErrorType[];
 
 export type FieldServerError = (typeof FIELD_SERVER_ERRORS)[number];

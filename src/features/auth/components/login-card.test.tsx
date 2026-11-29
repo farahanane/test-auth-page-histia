@@ -8,11 +8,13 @@ import { LoginCard } from "./login-card";
 
 vi.mock("@/lib/auth-client", async () => (await import("../testing/auth-client-mock")).authClientModule());
 
-const router = vi.hoisted(() => ({ replace: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
-
-const renderCard = () =>
-  renderWithQuery(<LoginCard text={loginText} accountHref="/fr/account" forgotPasswordHref="/fr/forgot-password" />);
+const renderCard = (notice?: string) => {
+  const handlers = { onSignedIn: vi.fn(), onTwoFactorRequired: vi.fn() };
+  renderWithQuery(
+    <LoginCard text={loginText} forgotPasswordHref="/fr/forgot-password" notice={notice} {...handlers} />,
+  );
+  return handlers;
+};
 
 const signIn = async (user: ReturnType<typeof userEvent.setup>, email: string) => {
   await user.type(screen.getByLabelText("Adresse courriel"), email);
@@ -44,7 +46,6 @@ describe("LoginCard", () => {
     expect(screen.getByRole("tab", { name: "Connexion" })).toHaveAttribute("aria-selected", "false");
     expect(screen.getByRole("tabpanel", { name: "Inscription" })).toBeVisible();
     expect(screen.getByLabelText("Confirmer le mot de passe")).toBeInTheDocument();
-    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it("moves between tabs with the arrow keys", async () => {
@@ -66,35 +67,44 @@ describe("LoginCard", () => {
     expect(screen.getByRole("tab", { name: "Inscription" })).toHaveAttribute("tabindex", "-1");
   });
 
-  it("goes to the account page after signing in", async () => {
+  it("reports a completed sign-in", async () => {
     authClientMock.signInEmail.mockResolvedValue(signedInResult);
     const user = userEvent.setup();
-    renderCard();
+    const { onSignedIn } = renderCard();
     await signIn(user, "none@example.com");
-    expect(router.replace).toHaveBeenCalledWith("/fr/account");
+    expect(onSignedIn).toHaveBeenCalledOnce();
   });
 
-  it("opens the second step in the URL when the account has 2FA", async () => {
+  it("hands over to the second step when the account has 2FA", async () => {
     authClientMock.signInEmail.mockResolvedValue({
       data: { twoFactorRedirect: true, twoFactorMethods: ["totp"] },
       error: null,
     });
     const user = userEvent.setup();
-    renderCard();
+    const { onTwoFactorRequired } = renderCard();
     await signIn(user, "app@example.com");
-    expect(router.replace).toHaveBeenCalledWith("?step=verify&methods=totp");
+    expect(onTwoFactorRequired).toHaveBeenCalledWith(["totp"]);
   });
 
-  it("goes to the account page after signing up", async () => {
+  it("shows a notice from the second step until the next attempt", async () => {
+    authClientMock.signInEmail.mockImplementation(async () => new Promise(() => {}));
+    const user = userEvent.setup();
+    renderCard("Votre tentative de connexion a expiré. Connectez-vous à nouveau.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Votre tentative de connexion a expiré.");
+    await signIn(user, "app@example.com");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("reports a completed sign-up as signed in", async () => {
     authClientMock.signUpEmail.mockResolvedValue(signedInResult);
     const user = userEvent.setup();
-    renderCard();
+    const { onSignedIn } = renderCard();
     await user.click(screen.getByRole("tab", { name: "Inscription" }));
     await user.type(screen.getByLabelText("Adresse courriel"), "new@example.com");
     await user.type(screen.getByLabelText("Mot de passe"), "long-enough");
     await user.type(screen.getByLabelText("Confirmer le mot de passe"), "long-enough");
     await user.click(screen.getByRole("button", { name: "Créer mon compte" }));
-    expect(router.replace).toHaveBeenCalledWith("/fr/account");
+    expect(onSignedIn).toHaveBeenCalledOnce();
   });
 
   it("shows the legal links", () => {

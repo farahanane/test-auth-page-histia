@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -19,21 +20,25 @@ import { TextField } from "./text-field";
 interface SignInFormProps {
   text: LoginText;
   forgotPasswordHref: string;
+  notice?: string;
   onSignedIn: () => void;
   onTwoFactorRequired: (methods: TwoFactorMethod[]) => void;
 }
 
-export const SignInForm = ({ text, forgotPasswordHref, onSignedIn, onTwoFactorRequired }: SignInFormProps) => {
+export const SignInForm = ({ text, forgotPasswordHref, notice, onSignedIn, onTwoFactorRequired }: SignInFormProps) => {
   const form = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "" },
   });
   const signIn = useSignIn();
   const alert = useAuthFormAlert("sign-in", text.errors);
+  const [isNoticeVisible, setIsNoticeVisible] = useState(true);
   const { errors } = form.formState;
+  const alertMessage = alert.message ?? (isNoticeVisible ? notice : undefined);
 
   const submit = (values: SignInValues) => {
     alert.clear();
+    setIsNoticeVisible(false);
     signIn.mutate(values, {
       onSuccess: (outcome) => {
         if (outcome.status === "twoFactorRequired") {
@@ -69,7 +74,7 @@ export const SignInForm = ({ text, forgotPasswordHref, onSignedIn, onTwoFactorRe
           <Link href={forgotPasswordHref}>{text.signIn.forgotPassword}</Link>
         </Button>
       </div>
-      {alert.message && <FormAlert>{alert.message}</FormAlert>}
+      {alertMessage && <FormAlert>{alertMessage}</FormAlert>}
       <SubmitButton isLoading={signIn.isPending} disabled={alert.isBlocked}>
         {text.signIn.submit}
       </SubmitButton>
