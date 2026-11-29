@@ -1,6 +1,6 @@
 # Auth feature — implementation plan
 
-Status: **v3 approved — steps 0 to 6 done**. Findings and notes in §7.
+Status: **v3 approved — steps 0 to 7 done**. Findings and notes in §7.
 
 Sources read: `Cas pratique.pdf`, `README.md`, `claude.md`, `AGENTS.md`, `package.json`, `bun.lock`, every file under `src/`, `prisma/schema.prisma`, `prisma/seed.ts`, configs, Figma exports (10 screens + overview, incl. email template and company card component).
 To read at step 0: `node_modules/next/dist/docs/` (required by AGENTS.md; deps not installed yet).
@@ -339,6 +339,18 @@ Routing and layout: `src/proxy.ts` (Intlayer), root layouts `app/[locale]/layout
 - Copy written by me (no Figma text available in my notes): forgot subtitle, check-inbox text, new-password subtitle, invalid-link texts, email body — to check in step 8 with the Figma screens.
 - Tests: 254 unit/component, 31 Playwright (full forgot → `/email` → new password → sign in with it, reused link refused, unknown address same answer, dead link on submit / without token, `/email` empty state, English page). E2E creates a fresh account per run so seeded passwords never change. Mutation check: refused-link screen, missing-address fallback, `javascript:` guard and stored-address validation each fail their test when removed.
 - A dev-overlay "1 Issue" seen while taking screenshots was Playwright's own caret-hiding style hitting a page not yet hydrated; the same flow without screenshots logs no errors.
+
+### Step 7 notes (done)
+
+`GET /api/companies?locale=fr|en` (`app/api/companies/route.ts`) → `features/companies/server/get-companies.ts` over the server-only `companies.data.ts`; `CompanyBackground` (client, `useCompanies` = `useQuery` + Zod) passed as `background` by the `(auth)` layout with server-read labels (`companies.content.ts`). Decisions (**TECH**, implementing TECH-13/14, CLAR-4/8):
+
+- **Payload**: `{ companies: [{ id, name, logo: { letter, color }, description, sectors, status }] }`; description already in the requested language, sectors and status as identifiers. Missing or unsupported `locale` → 400 `{ error: "INVALID_LOCALE" }`. The client validates the whole answer (unknown sector/status, non-hex colour, logo of more than one letter → rejected), since colour and letter end up in styles and text.
+- **Translations**: 32 sectors and the two badges (`Fermée`/`Closed`, `Vendue`/`Sold`) in fr/en. Exhaustiveness is checked by TypeScript twice: `satisfies Record<Sector, …>` in the content file and `CompanyText` at the layout. Badge rule in one pure function (`companyBadge`, REQ-32).
+- **Layout**: 8 places measured on the Figma 1920×1080 frames (4 per side, cropped by the viewport edges) expressed in percentages, cards 550 px wide, so the centre column stays free at 1920×1080 and 1400×900 (checked by e2e bounding boxes). Layer at 50 % opacity, `aria-hidden` (inherited from the shell), hidden below 1024 px where cards would sit under the form. Loading or failure → no cards; signing in is never blocked.
+- **Data** (ASSUME-11): 8 fictional companies (no real company is shown as closed or sold), statuses covering both badges; the first and fourth (left column) carry "Fermée" and "Vendue" like Figma.
+- Figma frames recovered from the earlier conversation (the 10 screens + card component) were used for positions and card anatomy; fine-tuning (colours, exact text greys) stays for step 8.
+- Tests: 283 unit/component (+29: badge rule, payload schema, localized data, route 200/400, card, background incl. failure states), 37 Playwright (+6: API per locale, fr/en labels and badges, cards hidden from assistive tech, no overlap with the logo and form at both resolutions). Mutation check: badge rule, locale validation, localized descriptions, payload validation, sector translation and the empty loading state each fail their tests when broken. One vacuous test (asserting "no card" before the answer arrived) was found by that check and fixed by waiting for the failed query state.
+- Windows note: a file lock once stopped Intlayer from refreshing `.intlayer/types/intlayer.d.ts` in dev (EPERM); `bunx intlayer build` regenerates it.
 ---
 
 ## 8. Implementation order (after approval)
