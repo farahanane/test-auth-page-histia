@@ -69,6 +69,13 @@ export const recoveryCodeSchema = z.object({
     .transform((code) => (code.includes("-") ? code : `${code.slice(0, 5)}-${code.slice(5)}`)),
 });
 
+/** Token of a reset link, read from the URL: only checked for shape, the server decides if it is valid. */
+export const resetTokenSchema = z
+  .string()
+  .min(1)
+  .max(256)
+  .regex(/^[\w-]+$/);
+
 export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;

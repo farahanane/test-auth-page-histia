@@ -57,8 +57,20 @@ export interface TwoFactorText {
   recovery: RecoveryCodeText;
 }
 
+export interface PasswordResetText extends AuthFormText {
+  loading: string;
+  backToSignIn: string;
+  forgot: { title: string; subtitle: string; submit: string };
+  /** `countdown` contains a `{seconds}` placeholder. */
+  sent: { title: string; description: string; resend: string; countdown: string; resent: string };
+  reset: { title: string; subtitle: string; newPassword: string; submit: string };
+  invalidLink: { title: string; description: string; requestNewLink: string };
+}
+
 export interface LoginText extends AuthFormText {
   loading: string;
+  /** Shown on the sign-in form after a successful password reset. */
+  passwordChanged: string;
   tabs: { label: string; signIn: string; signUp: string };
   signIn: { title: string; subtitle: string; forgotPassword: string; submit: string };
   signUp: { title: string; subtitle: string; submit: string };

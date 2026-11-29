@@ -49,6 +49,13 @@ describe("LoginFlow", () => {
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
+  it("confirms a password change with a non-alarming message", () => {
+    navigation.search = "reset=done";
+    renderFlow();
+    expect(screen.getByRole("status")).toHaveTextContent(loginText.passwordChanged);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("ignores a second step with invalid methods", () => {
     navigation.search = "step=verify&methods=sms";
     renderFlow();

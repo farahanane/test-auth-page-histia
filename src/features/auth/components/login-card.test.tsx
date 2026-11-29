@@ -4,11 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { authClientMock, signedInResult } from "../testing/auth-client-mock";
 import { loginText } from "../testing/login-text";
 import { renderWithQuery } from "../testing/render-with-query";
+import type { FormNotice } from "./form-alert";
 import { LoginCard } from "./login-card";
 
 vi.mock("@/lib/auth-client", async () => (await import("../testing/auth-client-mock")).authClientModule());
 
-const renderCard = (notice?: string) => {
+const renderCard = (notice?: FormNotice) => {
   const handlers = { onSignedIn: vi.fn(), onTwoFactorRequired: vi.fn() };
   renderWithQuery(
     <LoginCard text={loginText} forgotPasswordHref="/fr/forgot-password" notice={notice} {...handlers} />,
@@ -89,7 +90,7 @@ describe("LoginCard", () => {
   it("shows a notice from the second step until the next attempt", async () => {
     authClientMock.signInEmail.mockImplementation(async () => new Promise(() => {}));
     const user = userEvent.setup();
-    renderCard("Votre tentative de connexion a expiré. Connectez-vous à nouveau.");
+    renderCard({ message: "Votre tentative de connexion a expiré. Connectez-vous à nouveau.", tone: "error" });
     expect(screen.getByRole("alert")).toHaveTextContent("Votre tentative de connexion a expiré.");
     await signIn(user, "app@example.com");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();

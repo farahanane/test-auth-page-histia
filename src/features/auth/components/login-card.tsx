@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import type { LoginText } from "../auth-text";
 import type { TwoFactorMethod } from "../lib/two-factor-methods";
 import { AuthCard } from "./auth-card";
+import type { FormNotice } from "./form-alert";
 import { LegalLinks } from "./legal-links";
 import { SignInForm } from "./sign-in-form";
 import { SignUpForm } from "./sign-up-form";
@@ -17,7 +18,7 @@ interface LoginCardProps {
   text: LoginText;
   forgotPasswordHref: string;
   /** Message carried over from the second step (e.g. the attempt expired). */
-  notice?: string;
+  notice?: FormNotice;
   /** Sign-in without 2FA, or sign-up: the session is open. */
   onSignedIn: () => void;
   onTwoFactorRequired: (methods: TwoFactorMethod[]) => void;

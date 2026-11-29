@@ -4,6 +4,10 @@ const authContent = {
   key: "auth",
   content: {
     loading: t({ fr: "Chargement…", en: "Loading…" }),
+    passwordChanged: t({
+      fr: "Votre mot de passe a été modifié. Connectez-vous avec le nouveau.",
+      en: "Your password has been changed. Sign in with the new one.",
+    }),
     twoFactor: {
       title: t({ fr: "Confirmez votre identité", en: "Confirm your identity" }),
       codeLabel: t({ fr: "Code de vérification", en: "Verification code" }),

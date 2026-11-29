@@ -77,3 +77,12 @@ export const verifyTwoFactorCode = async ({
 export const verifyRecoveryCode = async (code: string): Promise<void> => {
   await callAuth((fetchOptions) => authClient.twoFactor.verifyBackupCode({ code, fetchOptions }), z.unknown());
 };
+
+/** Same answer whether the account exists or not (README); the link leads back to `redirectTo?token=…`. */
+export const requestPasswordReset = async ({ email, redirectTo }: { email: string; redirectTo: string }): Promise<void> => {
+  await callAuth((fetchOptions) => authClient.requestPasswordReset({ email, redirectTo, fetchOptions }), z.unknown());
+};
+
+export const resetPassword = async ({ newPassword, token }: { newPassword: string; token: string }): Promise<void> => {
+  await callAuth((fetchOptions) => authClient.resetPassword({ newPassword, token, fetchOptions }), z.unknown());
+};

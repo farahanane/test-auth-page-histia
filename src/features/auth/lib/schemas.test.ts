@@ -5,6 +5,7 @@ import {
   isValidationMessageKey,
   recoveryCodeSchema,
   resetPasswordSchema,
+  resetTokenSchema,
   signInSchema,
   signUpSchema,
 } from "./schemas";
@@ -128,5 +129,19 @@ describe("isValidationMessageKey", () => {
   it("recognizes the keys emitted by the schemas only", () => {
     expect(isValidationMessageKey("passwordsDoNotMatch")).toBe(true);
     expect(isValidationMessageKey("Invalid input")).toBe(false);
+  });
+});
+
+describe("resetTokenSchema", () => {
+  it("accepts a Better-Auth reset token", () => {
+    expect(resetTokenSchema.safeParse("Abc123def456GHI789jkl012").success).toBe(true);
+  });
+
+  it("rejects a missing, oversized or unexpected token", () => {
+    expect(resetTokenSchema.safeParse(undefined).success).toBe(false);
+    expect(resetTokenSchema.safeParse("").success).toBe(false);
+    expect(resetTokenSchema.safeParse(["a", "b"]).success).toBe(false);
+    expect(resetTokenSchema.safeParse("a".repeat(300)).success).toBe(false);
+    expect(resetTokenSchema.safeParse("abc<script>").success).toBe(false);
   });
 });

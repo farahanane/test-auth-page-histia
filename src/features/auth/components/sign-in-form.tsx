@@ -13,14 +13,14 @@ import { getErrorKind } from "../lib/auth-error";
 import { getFieldErrorMessage } from "../lib/field-error-message";
 import { type SignInValues, signInSchema } from "../lib/schemas";
 import type { TwoFactorMethod } from "../lib/two-factor-methods";
-import { FormAlert } from "./form-alert";
+import { FormAlert, type FormNotice } from "./form-alert";
 import { SubmitButton } from "./submit-button";
 import { TextField } from "./text-field";
 
 interface SignInFormProps {
   text: LoginText;
   forgotPasswordHref: string;
-  notice?: string;
+  notice?: FormNotice;
   onSignedIn: () => void;
   onTwoFactorRequired: (methods: TwoFactorMethod[]) => void;
 }
@@ -34,7 +34,7 @@ export const SignInForm = ({ text, forgotPasswordHref, notice, onSignedIn, onTwo
   const alert = useAuthFormAlert("sign-in", text.errors);
   const [isNoticeVisible, setIsNoticeVisible] = useState(true);
   const { errors } = form.formState;
-  const alertMessage = alert.message ?? (isNoticeVisible ? notice : undefined);
+  const visibleNotice = !alert.message && isNoticeVisible ? notice : undefined;
 
   const submit = (values: SignInValues) => {
     alert.clear();
@@ -74,7 +74,8 @@ export const SignInForm = ({ text, forgotPasswordHref, notice, onSignedIn, onTwo
           <Link href={forgotPasswordHref}>{text.signIn.forgotPassword}</Link>
         </Button>
       </div>
-      {alertMessage && <FormAlert>{alertMessage}</FormAlert>}
+      {alert.message && <FormAlert>{alert.message}</FormAlert>}
+      {visibleNotice && <FormAlert tone={visibleNotice.tone}>{visibleNotice.message}</FormAlert>}
       <SubmitButton isLoading={signIn.isPending} disabled={alert.isBlocked}>
         {text.signIn.submit}
       </SubmitButton>

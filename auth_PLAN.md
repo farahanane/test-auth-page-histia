@@ -1,6 +1,6 @@
 # Auth feature — implementation plan
 
-Status: **v3 approved — steps 0 to 5 done**. Findings and notes in §7.
+Status: **v3 approved — steps 0 to 6 done**. Findings and notes in §7.
 
 Sources read: `Cas pratique.pdf`, `README.md`, `claude.md`, `AGENTS.md`, `package.json`, `bun.lock`, every file under `src/`, `prisma/schema.prisma`, `prisma/seed.ts`, configs, Figma exports (10 screens + overview, incl. email template and company card component).
 To read at step 0: `node_modules/next/dist/docs/` (required by AGENTS.md; deps not installed yet).
@@ -329,6 +329,16 @@ Routing and layout: `src/proxy.ts` (Intlayer), root layouts `app/[locale]/layout
 - Tests: 220 unit/component, 25 Playwright (real codes read from `/code`: app code, wrong code, paste from box 4, email-only auto-send + countdown after reload without a new code, app + email by email, recovery code once + back, stale step).
 - **Mutation check found two weak tests**, now fixed: (1) Strict Mode nested inside the test wrapper does not double-run effects, so the "sent once" test proved nothing — `renderWithQuery({ strict })` now uses Testing Library's root-level `reactStrictMode`; (2) the "no resend during cooldown" test asserted before the async send could happen — it now flushes first. Both mutations are caught now, as are the verifier order and the box reset.
 
+### Step 6 notes (done)
+
+`/{locale}/forgot-password` (`ForgotPasswordFlow` → `ForgotPasswordForm` / `ResetLinkSent`), `/{locale}/reset-password` (`ResetPasswordCard`), `/email` (own root layout, `ResetPasswordEmail`, `server/latest-reset-link.ts`). Decisions (**TECH**):
+
+- **Check-inbox screen in the URL** (`?sent=1`), read by the page on the server (`searchParams`), so a reload shows it directly with its countdown (cooldown action `password-reset`). The address stays in **sessionStorage** (TECH-11, validated on read); if it is gone, "Renvoyer le lien" returns to the form. Same neutral text whether the account exists or not (REQ-19).
+- **Reset page**: the token is shape-checked on the server (`resetTokenSchema`); `?error=INVALID_TOKEN`, no token or a malformed one → "link no longer works" with "Demander un nouveau lien"; `INVALID_TOKEN` on submit → same screen. Success → `/login?reset=done`, shown as a polite **success** status (notices now have a tone: error = alert, success = status). `referrer: no-referrer` and `noindex` on the page, since the URL carries the token.
+- **`/email`** (TECH-15): latest `PASSWORD_RESET` row of `DevMail`, read only, optional `?to=` (validated; an invalid address shows the empty state instead of someone else's email). The email's language comes from the link's `callbackURL` (`/en/…` → English, otherwise French, ASSUME-3), set with `lang` on the email itself; only http(s) links are rendered. Like `/code`, it exposes live links: a development stand-in for a mailbox.
+- Copy written by me (no Figma text available in my notes): forgot subtitle, check-inbox text, new-password subtitle, invalid-link texts, email body — to check in step 8 with the Figma screens.
+- Tests: 254 unit/component, 31 Playwright (full forgot → `/email` → new password → sign in with it, reused link refused, unknown address same answer, dead link on submit / without token, `/email` empty state, English page). E2E creates a fresh account per run so seeded passwords never change. Mutation check: refused-link screen, missing-address fallback, `javascript:` guard and stored-address validation each fail their test when removed.
+- A dev-overlay "1 Issue" seen while taking screenshots was Playwright's own caret-hiding style hitting a page not yet hydrated; the same flow without screenshots logs no errors.
 ---
 
 ## 8. Implementation order (after approval)
@@ -343,3 +353,4 @@ Routing and layout: `src/proxy.ts` (Intlayer), root layouts `app/[locale]/layout
 7. Companies endpoint + background cards + translations.
 8. Figma fidelity, responsive, a11y.
 9. E2E, final quality gate, final report.
+

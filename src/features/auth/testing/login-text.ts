@@ -3,6 +3,7 @@ import type { LoginText } from "../auth-text";
 /** French texts used by component tests (the real ones come from `auth.content.ts`). */
 export const loginText: LoginText = {
   loading: "Chargement…",
+  passwordChanged: "Votre mot de passe a été modifié. Connectez-vous avec le nouveau.",
   twoFactor: {
     title: "Confirmez votre identité",
     codeLabel: "Code de vérification",

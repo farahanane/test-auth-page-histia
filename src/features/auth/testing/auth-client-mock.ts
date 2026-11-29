@@ -9,6 +9,8 @@ export const authClientMock = {
   verifyOtp: vi.fn(),
   verifyTotp: vi.fn(),
   verifyBackupCode: vi.fn(),
+  requestPasswordReset: vi.fn(),
+  resetPassword: vi.fn(),
 };
 
 export const authClientModule = () => ({
@@ -16,6 +18,8 @@ export const authClientModule = () => ({
     signIn: { email: authClientMock.signInEmail },
     signUp: { email: authClientMock.signUpEmail },
     signOut: authClientMock.signOut,
+    requestPasswordReset: authClientMock.requestPasswordReset,
+    resetPassword: authClientMock.resetPassword,
     twoFactor: {
       sendOtp: authClientMock.sendOtp,
       verifyOtp: authClientMock.verifyOtp,
