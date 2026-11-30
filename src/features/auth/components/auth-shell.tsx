@@ -35,9 +35,9 @@ export const AuthShell = ({ logoLabel, background, children }: AuthShellProps) =
     </div>
     {/* Below the 12px text floor (short laptop windows), only this decorative space keeps shrinking, with the height. */}
     <header className="pt-[min(6.25rem,9vh)]">
-      <StolosLogo label={logoLabel} className="h-[min(9.5rem,14vh)] w-auto drop-shadow-[0_8px_24px_rgb(0_0_0/0.35)]" />
+      <StolosLogo label={logoLabel} className="h-[min(10.75rem,15.5vh)] w-auto drop-shadow-[0_8px_24px_rgb(0_0_0/0.35)]" />
     </header>
-    <main className="flex w-full flex-1 items-center justify-center px-m pt-xl pb-[min(9.25rem,12vh)]">
+    <main className="flex w-full flex-1 items-center justify-center px-m pt-xl pb-[min(9.25rem,11vh)]">
       {children}
     </main>
   </div>

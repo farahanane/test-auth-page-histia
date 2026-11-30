@@ -224,7 +224,7 @@ Files modified outside new ones: `package.json` (CLAR-3), `next.config.ts` (`wit
 | ASSUME-6 | `INVALID_TWO_FACTOR_COOKIE` → back to sign-in form, email prefilled, explanatory message. | Behaviour not specified. |
 | ASSUME-7 | Signed-in page = `/{locale}/account` in the same shell: "Vous êtes connecté·e" + name/email + sign out. | PDF: "any page". |
 | ~~ASSUME-8~~ | Resolved by step 0 finding F1/F2: every unlisted code now has a specific message. | — |
-| ASSUME-9 | 3D Stolos logo and email logo: placeholder until you export them to `public/brand/`, swapped at the fidelity pass. | Assets not in the repo. |
+| ~~ASSUME-9~~ | Resolved 2026-11-30: the real logo exported from Figma is in `public/brand/stolos-logo.svg`, used on every auth screen and in the email. | — |
 | ASSUME-10 | "Conditions d'utilisation" / "Politique de confidentialité" link to `#`. | No target pages; building them would be an unrelated feature. |
 | ASSUME-11 | ~8 companies with varied names, sectors and statuses. | Figma repeats Doctolib as a placeholder. |
 | ASSUME-12 | `auth_PLAN.md` and `claude.md` stay uncommitted until you say otherwise. | Commit policy. |
@@ -375,6 +375,8 @@ Method: the Figma frames sent earlier (recovered from the conversation) were com
 
 ### Step 9 notes (done) — final quality gate
 
+- **Logo**: the Figma export you added (`public/brand/stolos-logo.svg`, a 169×167 SVG wrapping the 3D PNG) replaces my redrawing everywhere; sized to Figma (≈167 px tall at 1080) without bringing back any scrolling.
+- **Repeated e2e runs**: each run of the recovery-code test uses one of `app@example.com`'s recovery codes; after many runs they run out and that test fails with an empty code. `bun run db:seed` restores the accounts — run it before the suite if it has been run many times.
 - **Gate, from a clean `.next`**: `bun run test` 283/283 · `bun run typecheck` clean · `bun run lint` clean · `bun run build` succeeds, no warnings · `bun run test:e2e` 41/41 on the production build.
 - **Fixes found by the gate**: `typecheck` failed on a clean checkout (Next's route types `PageProps`/`LayoutProps` are generated) → script is now `next typegen && tsc --noEmit`. The dev-only "Could not validate `instant`" error on `/[locale]` (a page that only redirects) → `export const instant = false`, as documented by Next. One needless `eslint-disable` removed (`code-input.tsx`), one unused export removed (`AuthErrorType`).
 - **Security review**: no `dangerouslySetInnerHTML`/`eval`, no `console` logging, no secrets in client code, no tokens in JS storage (session = Better-Auth httpOnly cookies; `localStorage` holds cooldown end times only, `sessionStorage` the address for "Renvoyer le lien"); every server answer validated with Zod; raw server messages never shown; `/account` guarded on the server; reset token kept out of referrers; `/api/companies` validates its input. Findings to report, not changed: (1) `bun audit`: `effect` ≤ 3.22.0 ReDoS (high), transitive via `@hookform/resolvers` and Prisma's config, the affected `Schema.TemplateLiteral` is not used by the app; (2) the provided server trusts `X-Forwarded-For` for rate limiting (protected config); (3) `/email` and `/code` expose live links by design (dev helpers); (4) the GitHub repository is public and contains `Cas pratique.pdf` (Figma password, contact address), committed on 2026-11-19 before this work.
