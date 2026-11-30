@@ -1,6 +1,6 @@
 # Auth feature — implementation plan
 
-Status: **v3 approved — steps 0 to 8 done**. Findings and notes in §7.
+Status: **v3 approved — steps 0 to 9 done**. Findings and notes in §7.
 
 Sources read: `Cas pratique.pdf`, `README.md`, `claude.md`, `AGENTS.md`, `package.json`, `bun.lock`, every file under `src/`, `prisma/schema.prisma`, `prisma/seed.ts`, configs, Figma exports (10 screens + overview, incl. email template and company card component).
 To read at step 0: `node_modules/next/dist/docs/` (required by AGENTS.md; deps not installed yet).
@@ -372,6 +372,12 @@ Method: the Figma frames sent earlier (recovered from the conversation) were com
 - **Responsive**: 1920×1080 and 1400×900 checked on every screen; sign-up with three errors at 900 px slightly exceeds the viewport and scrolls (e2e checks the button and links stay reachable).
 - **A11y**: email-code confirmation kept for screen readers only (not in Figma, the countdown shows it visually); keyboard focus visible on every control (tabs, links, button; fields via the provided border change).
 - Tests: 283 unit/component, 41 Playwright (+4: design font sizes, sign-up errors at 1400×900, no scrolling in 1920×950 / 1400×770 windows; recovery test locator made exact since the card heading now contains "code de récupération").
+
+### Step 9 notes (done) — final quality gate
+
+- **Gate, from a clean `.next`**: `bun run test` 283/283 · `bun run typecheck` clean · `bun run lint` clean · `bun run build` succeeds, no warnings · `bun run test:e2e` 41/41 on the production build.
+- **Fixes found by the gate**: `typecheck` failed on a clean checkout (Next's route types `PageProps`/`LayoutProps` are generated) → script is now `next typegen && tsc --noEmit`. The dev-only "Could not validate `instant`" error on `/[locale]` (a page that only redirects) → `export const instant = false`, as documented by Next. One needless `eslint-disable` removed (`code-input.tsx`), one unused export removed (`AuthErrorType`).
+- **Security review**: no `dangerouslySetInnerHTML`/`eval`, no `console` logging, no secrets in client code, no tokens in JS storage (session = Better-Auth httpOnly cookies; `localStorage` holds cooldown end times only, `sessionStorage` the address for "Renvoyer le lien"); every server answer validated with Zod; raw server messages never shown; `/account` guarded on the server; reset token kept out of referrers; `/api/companies` validates its input. Findings to report, not changed: (1) `bun audit`: `effect` ≤ 3.22.0 ReDoS (high), transitive via `@hookform/resolvers` and Prisma's config, the affected `Schema.TemplateLiteral` is not used by the app; (2) the provided server trusts `X-Forwarded-For` for rate limiting (protected config); (3) `/email` and `/code` expose live links by design (dev helpers); (4) the GitHub repository is public and contains `Cas pratique.pdf` (Figma password, contact address), committed on 2026-11-19 before this work.
 ---
 
 ## 8. Implementation order (after approval)

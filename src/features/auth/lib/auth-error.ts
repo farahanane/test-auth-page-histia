@@ -16,8 +16,6 @@ export type AuthErrorKind =
   | { type: SimpleAuthErrorType }
   | { type: "rateLimited"; retryAfterSeconds: number | null };
 
-export type AuthErrorType = AuthErrorKind["type"];
-
 /** Error shape returned by Better-Auth: `{ error: { status, code, message } }`. */
 export interface AuthApiError {
   status: number;

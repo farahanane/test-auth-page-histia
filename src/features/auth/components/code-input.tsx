@@ -48,11 +48,10 @@ export const CodeInput = ({
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
   const errorId = useId();
 
-  // Mount-only on purpose: focus the first box when the screen appears, not on every re-render.
+  // Focus the first box when the screen appears (`autoFocus` does not change while mounted).
   useEffect(() => {
     if (autoFocus) boxes.current[0]?.focus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [autoFocus]);
 
   const focusBox = (index: number) => boxes.current[Math.max(0, Math.min(index, CODE_LENGTH - 1))]?.focus();
 
