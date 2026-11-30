@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { useCooldown } from "../hooks/use-cooldown";
 import type { CooldownAction } from "../lib/cooldown-store";
 
@@ -31,13 +32,14 @@ export const ResendButton = ({
       type="button"
       variant="ghostDark"
       textSize="sx"
-      className={className}
+      // Figma: while waiting, the label is dimmed but the countdown stays readable.
+      className={cn("font-medium disabled:text-primary-200/55 disabled:opacity-100", className)}
       disabled={isCoolingDown}
       isLoading={isPending}
       onClick={onResend}
     >
       {children}
-      {isCoolingDown && <span className="tabular-nums">{formatCountdown(remainingSeconds)}</span>}
+      {isCoolingDown && <span className="text-white/75 tabular-nums">{formatCountdown(remainingSeconds)}</span>}
     </Button>
   );
 };

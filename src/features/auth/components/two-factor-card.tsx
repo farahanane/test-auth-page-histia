@@ -58,7 +58,7 @@ export const TwoFactorCard = ({
   }, [mode]);
 
   return (
-    <AuthCard title={text.twoFactor.title}>
+    <AuthCard title={view === "code" ? text.twoFactor.title : text.twoFactor.recovery.title}>
       {view === "code" ? (
         <TwoFactorCodeStep
           text={text}

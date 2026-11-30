@@ -65,9 +65,15 @@ export const LoginCard = ({ text, forgotPasswordHref, notice, onSignedIn, onTwoF
   const heading = text[activeTab];
 
   return (
-    <AuthCard title={heading.title} subtitle={heading.subtitle}>
-      <div className="flex flex-col gap-2xl">
-        <div role="tablist" aria-label={text.tabs.label} onKeyDown={handleTabKeyDown} className="flex">
+    // Figma gives this card wider side margins (58 px) than the other screens (48 px).
+    <AuthCard title={heading.title} subtitle={heading.subtitle} className="px-[clamp(1.5rem,4vw,3.625rem)]">
+      <div className="flex flex-col gap-xl">
+        <div
+          role="tablist"
+          aria-label={text.tabs.label}
+          onKeyDown={handleTabKeyDown}
+          className="flex justify-center gap-l border-b border-white/25"
+        >
           {TABS.map((tab) => {
             const isActive = tab === activeTab;
             return (
@@ -84,8 +90,10 @@ export const LoginCard = ({ text, forgotPasswordHref, notice, onSignedIn, onTwoF
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => selectTab(tab)}
                 className={cn(
-                  "flex-1 cursor-pointer border-b-2 pb-sm text-s font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-white/60 motion-reduce:transition-none",
-                  isActive ? "border-primary text-white" : "border-white/20 text-white/60 hover:text-white",
+                  "-mb-px cursor-pointer border-b-2 px-m pb-sm text-[length:var(--text-s)] font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-white/60 motion-reduce:transition-none",
+                  isActive
+                    ? "border-primary-200 text-primary-200"
+                    : "border-transparent text-white/90 hover:text-white",
                 )}
               >
                 {text.tabs[tab]}
@@ -106,7 +114,7 @@ export const LoginCard = ({ text, forgotPasswordHref, notice, onSignedIn, onTwoF
             <SignUpForm text={text} onSignedUp={onSignedIn} />
           )}
         </div>
-        <LegalLinks text={text.legal} />
+        <LegalLinks text={text.legal} className="mt-s" />
       </div>
     </AuthCard>
   );

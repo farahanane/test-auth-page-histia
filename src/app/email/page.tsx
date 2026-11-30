@@ -16,7 +16,7 @@ const LatestResetEmail = async ({ searchParams }: Pick<PageProps<"/email">, "sea
   if (!link) {
     const { empty } = getIntlayer("reset-email", "fr");
     return (
-      <section className="mx-auto flex max-w-[37.5rem] flex-col gap-s rounded-m bg-white p-2xl text-[#211c40]">
+      <section className="mx-auto flex max-w-[37.5rem] flex-col gap-s rounded-m border border-white/8 bg-[#1a1730] p-2xl">
         <h1 className="text-ms font-semibold">{empty.title}</h1>
         <p className="text-s">{empty.description}</p>
       </section>
@@ -29,7 +29,7 @@ const LatestResetEmail = async ({ searchParams }: Pick<PageProps<"/email">, "sea
 /** REQ-21: the reset email, viewable here since no real email is sent. Optional `?to=` filters by address. */
 export default function EmailPage({ searchParams }: PageProps<"/email">) {
   return (
-    <main className="min-h-dvh bg-[#ecebf3] px-m py-4xl">
+    <main className="min-h-dvh bg-[#121022] px-m py-4xl">
       <Suspense fallback={null}>
         <LatestResetEmail searchParams={searchParams} />
       </Suspense>

@@ -1,6 +1,6 @@
 # Auth feature — implementation plan
 
-Status: **v3 approved — steps 0 to 7 done**. Findings and notes in §7.
+Status: **v3 approved — steps 0 to 8 done**. Findings and notes in §7.
 
 Sources read: `Cas pratique.pdf`, `README.md`, `claude.md`, `AGENTS.md`, `package.json`, `bun.lock`, every file under `src/`, `prisma/schema.prisma`, `prisma/seed.ts`, configs, Figma exports (10 screens + overview, incl. email template and company card component).
 To read at step 0: `node_modules/next/dist/docs/` (required by AGENTS.md; deps not installed yet).
@@ -351,6 +351,27 @@ Routing and layout: `src/proxy.ts` (Intlayer), root layouts `app/[locale]/layout
 - Figma frames recovered from the earlier conversation (the 10 screens + card component) were used for positions and card anatomy; fine-tuning (colours, exact text greys) stays for step 8.
 - Tests: 283 unit/component (+29: badge rule, payload schema, localized data, route 200/400, card, background incl. failure states), 37 Playwright (+6: API per locale, fr/en labels and badges, cards hidden from assistive tech, no overlap with the logo and form at both resolutions). Mutation check: badge rule, locale validation, localized descriptions, payload validation, sector translation and the empty loading state each fail their tests when broken. One vacuous test (asserting "no card" before the answer arrived) was found by that check and fixed by waiting for the failed query state.
 - Windows note: a file lock once stopped Intlayer from refreshing `.intlayer/types/intlayer.d.ts` in dev (EPERM); `bunx intlayer build` regenerates it.
+
+### Step 8 notes (done)
+
+Method: the Figma frames sent earlier (recovered from the conversation) were compared with screenshots of every screen at 1920×1080, colours **sampled pixel by pixel** (page, glows, card, fields, text), then re-checked at 1400×900.
+
+- **Bug found (F10)**: `cn()` (provided `src/lib/utils.ts`, tailwind-merge) does not know the project's custom font sizes (`text-s`, `text-sx`, `text-l`…) and drops them as colours when a `text-<colour>` follows. The code boxes were 16 px instead of 32, the tabs and the form alerts also lost their size. Fixed in my components with `text-[length:var(--text-…)]`, the convention the provided Button already uses; `utils.ts` left untouched (provided file). A safer global fix is `extendTailwindMerge` with the project's sizes — **to do only with your authorization**. Guarded by an e2e test reading computed sizes (mutation-checked).
+- **Surface**: page `#1d1836`, glows re-measured (reach and brightness within a few shades of Figma), card = provided `glassmorphism` with a light veil (`--glass-background`) instead of the dark default, as in Figma; company cards dimmed to Figma's level.
+- **Layout per Figma**: compact centred tabs (active in lavender, full-width divider), "Mot de passe oublié ?" on the left, fields 16 px apart, 32 px before the button, white 14 px footer; 2FA links stacked (email action first), light body text; recovery view titled "Saisissez un code de récupération" with the explanation under the link; resend label dimmed while the countdown stays readable.
+- **Copy from Figma** replaced mine: forgot subtitle, check-inbox text, new-password subtitle, recovery explanation, "Confirmez le mot de passe", email paragraphs. English versions are my translations.
+- **Email** (`/email`) rebuilt to the Figma design: violet frame, centred logo, dark card, button first, faint logo watermark, footer under the card.
+- **Second pass after your review ("doesn't look like Figma")**, comparing Figma and the app side by side at the same scale:
+  - **Fields**: with your authorization (2026-11-30), the provided `password-input.tsx` was restyled to Figma — light fill, 14 px white label, 20 px inner padding, eye always shown (crossed out while hidden), tighter error spacing. Behaviour and API unchanged. `TextField` mirrors it.
+  - **Logo**: redrawn from the Figma frames (three silver arcs ending in spheres, with depth and shading). Still a vector approximation until the real asset is exported.
+  - Button and tab text at medium weight; sign-in card 58 px side padding; cards raised to Figma's vertical position.
+  - **Company cards were invisible on your screen**: they were hidden below 1024 px of window width, and a laptop with Windows display scaling is often narrower than that. Now hidden only below 768 px (they slide under the blurred card); an e2e test checks 1280×720.
+  - **Dev-only issue found**: edits made with `sed` while the dev server ran were not picked up by Tailwind's scan (stale CSS, even after a restart, until `.next` was cleared). Production builds were not affected (the e2e suite builds from scratch).
+- **Fit to the browser window (third pass, after "too big, crowded and scrollable at 100 %")**: the Figma sizes were applied 1:1, and I had tested with a viewport equal to the screen (1920×1080, 1400×900). A real window is ~130 px shorter (toolbars, taskbar), and laptops at 125 % show ~1536×730, so the layout overflowed. Now every auth size is in rem (Figma px / 16) and the locale layout sets the root size from the window height: `clamp(12px, 100vh / 64, 16px)` — full Figma size from ~1024 px of height, proportional below, 12 px floor for readability; under the floor only the decorative space (logo, gaps) keeps shrinking. Result: no scrolling at 1920×950 and 1400×770 (e2e). Sizes outside the PDF (laptops at 125 %, small windows) were only measured, not tested, at your request to stay within the specification.
+- **Not matched**: "Histia" in the email footer is not underlined (no link target given); Figma's curly apostrophes (’) are kept straight; text looks slightly heavier on Windows than in Figma (font rendering; same font, sizes and widths).
+- **Responsive**: 1920×1080 and 1400×900 checked on every screen; sign-up with three errors at 900 px slightly exceeds the viewport and scrolls (e2e checks the button and links stay reachable).
+- **A11y**: email-code confirmation kept for screen readers only (not in Figma, the countdown shows it visually); keyboard focus visible on every control (tabs, links, button; fields via the provided border change).
+- Tests: 283 unit/component, 41 Playwright (+4: design font sizes, sign-up errors at 1400×900, no scrolling in 1920×950 / 1400×770 windows; recovery test locator made exact since the card heading now contains "code de récupération").
 ---
 
 ## 8. Implementation order (after approval)

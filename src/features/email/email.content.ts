@@ -5,17 +5,17 @@ const resetEmailContent = {
   content: {
     title: t({ fr: "Réinitialisez votre mot de passe", en: "Reset your password" }),
     intro: t({
-      fr: "Vous avez demandé à réinitialiser le mot de passe de votre compte Stolos. Cliquez sur le bouton ci-dessous pour en choisir un nouveau. Ce lien expire dans une heure.",
-      en: "You asked to reset the password of your Stolos account. Click the button below to choose a new one. This link expires in one hour.",
+      fr: "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte Stolos. Ce lien expire dans une heure.",
+      en: "We received a request to reset the password of your Stolos account. This link expires in one hour.",
     }),
     button: t({ fr: "Choisir un nouveau mot de passe", en: "Choose a new password" }),
     ignore: t({
-      fr: "Si vous n'êtes pas à l'origine de cette demande, ignorez ce courriel : votre mot de passe restera inchangé.",
-      en: "If you did not make this request, ignore this email: your password will stay unchanged.",
+      fr: "Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message : votre mot de passe reste inchangé.",
+      en: "If you did not make this request, you can ignore this message: your password stays unchanged.",
     }),
     fallback: t({
-      fr: "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
-      en: "If the button does not work, copy this link into your browser:",
+      fr: "Ou copiez ce lien dans votre navigateur :",
+      en: "Or copy this link into your browser:",
     }),
     footer: t({
       fr: "Ceci est un message automatique de Histia. Merci de ne pas y répondre.",

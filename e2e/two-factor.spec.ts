@@ -86,7 +86,7 @@ test("a recovery code works once, and the user can go back to the code", async (
 
   const [recoveryCode] = (await readCodes(context, "app@example.com")).recoveryCodes;
   await page.getByRole("button", { name: "Utiliser un code de récupération" }).click();
-  await page.getByLabel("Code de récupération").fill(recoveryCode ?? "");
+  await page.getByLabel("Code de récupération", { exact: true }).fill(recoveryCode ?? "");
   await page.getByRole("button", { name: "Valider et se connecter" }).click();
   await expectSignedIn(page, "app@example.com");
 
@@ -96,7 +96,7 @@ test("a recovery code works once, and the user can go back to the code", async (
   await second.goto("/fr/login");
   await signIn(second, "app@example.com");
   await second.getByRole("button", { name: "Utiliser un code de récupération" }).click();
-  await second.getByLabel("Code de récupération").fill(recoveryCode ?? "");
+  await second.getByLabel("Code de récupération", { exact: true }).fill(recoveryCode ?? "");
   await second.getByRole("button", { name: "Valider et se connecter" }).click();
   await expect(second.getByText("Ce code de récupération est invalide ou a déjà été utilisé.")).toBeVisible();
   await secondContext.close();

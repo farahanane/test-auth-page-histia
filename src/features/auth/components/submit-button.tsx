@@ -16,7 +16,7 @@ export const SubmitButton = ({ children, isLoading, disabled }: SubmitButtonProp
     textSize="base"
     isLoading={isLoading}
     disabled={disabled}
-    className="h-12.5 w-full rounded-sm font-semibold text-white hover:bg-primary-300"
+    className="h-12.5 w-full rounded-md font-medium text-white hover:bg-primary-300"
   >
     {children}
   </Button>

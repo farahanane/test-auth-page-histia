@@ -45,14 +45,14 @@ interface CompanyBackgroundProps {
 /**
  * Decorative company cards behind the auth card (REQ-30–32), fetched from `/api/companies`.
  * While loading or after a failure nothing is shown: the background never blocks signing in.
- * Hidden on narrow screens, where the cards would sit under the form.
+ * Hidden on phone-sized screens only: on smaller laptops they slide under the form's blurred glass, as decoration.
  */
 export const CompanyBackground = ({ locale, text }: CompanyBackgroundProps) => {
   const { data: companies } = useCompanies(locale);
   if (!companies) return null;
 
   return (
-    <div className="absolute inset-0 hidden opacity-50 lg:block">
+    <div className="absolute inset-0 hidden opacity-40 md:block">
       {CARD_SLOTS.map((slot, index) => {
         const company = companies[index];
         return (

@@ -211,13 +211,14 @@ describe("TwoFactorCard — recovery code", () => {
     const user = userEvent.setup();
     renderCard();
     await openRecovery(user);
-    expect(screen.getByText("Saisissez un code de récupération")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Saisissez un code de récupération" })).toBeInTheDocument();
     expect(screen.getByLabelText("Code de récupération")).toHaveFocus();
-    expect(screen.getByText("Chaque code est à usage unique.")).toBeInTheDocument();
+    expect(screen.getByText(loginText.twoFactor.recovery.hint)).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Code de vérification" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Utiliser un code de vérification" }));
     expect(screen.getByRole("group", { name: "Code de vérification" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Confirmez votre identité" })).toBeInTheDocument();
   });
 
   it("signs in with a recovery code typed without its dash", async () => {

@@ -20,7 +20,7 @@ const fillAndSubmit = async (
 ) => {
   if (email) await user.type(screen.getByLabelText("Adresse courriel"), email);
   if (password) await user.type(screen.getByLabelText("Mot de passe"), password);
-  if (confirmPassword) await user.type(screen.getByLabelText("Confirmer le mot de passe"), confirmPassword);
+  if (confirmPassword) await user.type(screen.getByLabelText("Confirmez le mot de passe"), confirmPassword);
   await user.click(screen.getByRole("button", { name: "Créer mon compte" }));
 };
 
@@ -34,7 +34,7 @@ describe("SignUpForm", () => {
     renderForm();
     expect(screen.getByLabelText("Adresse courriel")).toBeInTheDocument();
     expect(screen.getByLabelText("Mot de passe")).toHaveAttribute("autocomplete", "new-password");
-    expect(screen.getByLabelText("Confirmer le mot de passe")).toHaveAttribute("autocomplete", "new-password");
+    expect(screen.getByLabelText("Confirmez le mot de passe")).toHaveAttribute("autocomplete", "new-password");
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
   });
 

@@ -31,7 +31,7 @@ export const ResetPasswordCard = ({ text, token, loginHref, forgotPasswordHref }
   if (!token || isLinkRefused) {
     return (
       <AuthCard title={text.invalidLink.title} subtitle={text.invalidLink.description}>
-        <div className="flex flex-col gap-xl">
+        <div className="flex flex-col gap-2xl">
           <CardLink href={forgotPasswordHref} appearance="primary">
             {text.invalidLink.requestNewLink}
           </CardLink>
@@ -92,21 +92,23 @@ const ResetPasswordForm = ({ text, token, loginHref, onLinkRefused }: ResetPassw
   };
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-xl">
-      <PasswordInput
-        label={text.reset.newPassword}
-        autoComplete="new-password"
-        visibilityLabels={visibilityLabels}
-        errorMessage={getFieldErrorMessage(errors.newPassword?.message, text)}
-        {...form.register("newPassword")}
-      />
-      <PasswordInput
-        label={text.fields.confirmPassword}
-        autoComplete="new-password"
-        visibilityLabels={visibilityLabels}
-        errorMessage={getFieldErrorMessage(errors.confirmPassword?.message, text)}
-        {...form.register("confirmPassword")}
-      />
+    <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-2xl">
+      <div className="flex flex-col gap-m">
+        <PasswordInput
+          label={text.reset.newPassword}
+          autoComplete="new-password"
+          visibilityLabels={visibilityLabels}
+          errorMessage={getFieldErrorMessage(errors.newPassword?.message, text)}
+          {...form.register("newPassword")}
+        />
+        <PasswordInput
+          label={text.fields.confirmPassword}
+          autoComplete="new-password"
+          visibilityLabels={visibilityLabels}
+          errorMessage={getFieldErrorMessage(errors.confirmPassword?.message, text)}
+          {...form.register("confirmPassword")}
+        />
+      </div>
       {error && <FormAlert>{getAuthErrorMessage(error, text.errors)}</FormAlert>}
       <SubmitButton isLoading={reset.isPending || reset.isSuccess}>{text.reset.submit}</SubmitButton>
       <CardLink href={loginHref}>{text.backToSignIn}</CardLink>

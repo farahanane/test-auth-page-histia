@@ -46,7 +46,7 @@ test("forgot password → email → new password → sign in; the used link is r
 
   await expect(page).toHaveURL(/\/fr\/reset-password\?token=/);
   await page.getByLabel("Nouveau mot de passe", { exact: true }).fill("Another-Pass-2026");
-  await page.getByLabel("Confirmer le mot de passe", { exact: true }).fill("Another-Pass-2026");
+  await page.getByLabel("Confirmez le mot de passe", { exact: true }).fill("Another-Pass-2026");
   await page.getByRole("button", { name: "Enregistrer le mot de passe" }).click();
 
   await expect(page).toHaveURL(/\/fr\/login\?reset=done$/);
@@ -73,7 +73,7 @@ test("an unknown address gets the same confirmation", async ({ page }) => {
 test("a link refused while the page is open is explained", async ({ page }) => {
   await page.goto("/fr/reset-password?token=not-a-real-token");
   await page.getByLabel("Nouveau mot de passe", { exact: true }).fill("Another-Pass-2026");
-  await page.getByLabel("Confirmer le mot de passe", { exact: true }).fill("Another-Pass-2026");
+  await page.getByLabel("Confirmez le mot de passe", { exact: true }).fill("Another-Pass-2026");
   await page.getByRole("button", { name: "Enregistrer le mot de passe" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ce lien ne fonctionne plus");
   await expect(formAlert(page)).toHaveCount(0);

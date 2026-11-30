@@ -16,7 +16,7 @@ export const FormAlert = ({ children, tone = "error" }: { children: ReactNode; t
   <p
     role={tone === "error" ? "alert" : "status"}
     className={cn(
-      "rounded-sm border px-m py-sm text-sx text-white",
+      "rounded-sm border px-m py-sm text-[length:var(--text-sx)] text-white",
       tone === "error" ? "border-danger/60 bg-danger-50" : "border-primary-300/60 bg-primary-400/20",
     )}
   >

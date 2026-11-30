@@ -108,9 +108,11 @@ export const CodeInput = ({
             onPaste={handlePaste(index)}
             onKeyDown={handleKeyDown(index)}
             onFocus={(event) => event.target.select()}
+            // Custom font sizes go through `text-[length:…]`: tailwind-merge (in `cn`) does not know `text-l`
+            // and would drop it as a colour conflicting with `text-white` (same convention as the provided Button).
             className={cn(
-              "h-20 w-13 rounded-xs border border-white/80 bg-transparent text-center text-l text-white tabular-nums caret-primary",
-              "placeholder:text-white/30 focus:border-primary focus:outline-none disabled:opacity-50",
+              "h-20 w-13 rounded-xs border border-white/70 bg-transparent text-center text-[length:var(--text-l)] text-white tabular-nums caret-primary",
+              "placeholder:text-white/35 focus:border-primary-200 focus:outline-none disabled:opacity-50",
               errorMessage && "border-danger focus:border-danger",
             )}
           />

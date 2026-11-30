@@ -16,12 +16,12 @@ export const CardLink = ({ href, children, appearance = "subtle" }: CardLinkProp
       variant="primary"
       alignment="center"
       textSize="base"
-      className="h-12.5 w-full rounded-sm font-semibold text-white hover:bg-primary-300"
+      className="h-12.5 w-full rounded-md font-medium text-white hover:bg-primary-300"
     >
       <Link href={href}>{children}</Link>
     </Button>
   ) : (
-    <Button asChild variant="ghostDark" className="self-center">
+    <Button asChild variant="ghostDark" className="self-center font-medium">
       <Link href={href}>{children}</Link>
     </Button>
   );

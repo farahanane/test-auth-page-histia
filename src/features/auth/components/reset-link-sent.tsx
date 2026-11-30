@@ -58,7 +58,7 @@ export const ResetLinkSent = ({
 
   return (
     <AuthCard title={text.sent.title} subtitle={text.sent.description}>
-      <div className="flex flex-col items-center gap-xl">
+      <div className="flex flex-col items-center gap-m">
         {request.isSuccess && <FormAlert tone="success">{text.sent.resent}</FormAlert>}
         {error && <FormAlert>{getAuthErrorMessage(error, text.errors)}</FormAlert>}
         <ResendButton

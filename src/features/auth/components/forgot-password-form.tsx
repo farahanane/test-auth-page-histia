@@ -55,7 +55,7 @@ export const ForgotPasswordForm = ({
 
   return (
     <AuthCard title={text.forgot.title} subtitle={text.forgot.subtitle}>
-      <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-xl">
+      <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-2xl">
         <TextField
           label={text.fields.email}
           type="email"

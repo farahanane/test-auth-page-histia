@@ -49,28 +49,30 @@ export const SignUpForm = ({ text, onSignedUp }: SignUpFormProps) => {
   };
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-xl">
-      <TextField
-        label={text.fields.email}
-        type="email"
-        autoComplete="email"
-        errorMessage={getFieldErrorMessage(errors.email?.message, text)}
-        {...form.register("email")}
-      />
-      <PasswordInput
-        label={text.fields.password}
-        autoComplete="new-password"
-        visibilityLabels={visibilityLabels}
-        errorMessage={getFieldErrorMessage(errors.password?.message, text)}
-        {...form.register("password")}
-      />
-      <PasswordInput
-        label={text.fields.confirmPassword}
-        autoComplete="new-password"
-        visibilityLabels={visibilityLabels}
-        errorMessage={getFieldErrorMessage(errors.confirmPassword?.message, text)}
-        {...form.register("confirmPassword")}
-      />
+    <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-2xl">
+      <div className="flex flex-col gap-m">
+        <TextField
+          label={text.fields.email}
+          type="email"
+          autoComplete="email"
+          errorMessage={getFieldErrorMessage(errors.email?.message, text)}
+          {...form.register("email")}
+        />
+        <PasswordInput
+          label={text.fields.password}
+          autoComplete="new-password"
+          visibilityLabels={visibilityLabels}
+          errorMessage={getFieldErrorMessage(errors.password?.message, text)}
+          {...form.register("password")}
+        />
+        <PasswordInput
+          label={text.fields.confirmPassword}
+          autoComplete="new-password"
+          visibilityLabels={visibilityLabels}
+          errorMessage={getFieldErrorMessage(errors.confirmPassword?.message, text)}
+          {...form.register("confirmPassword")}
+        />
+      </div>
       {alert.message && <FormAlert>{alert.message}</FormAlert>}
       <SubmitButton isLoading={signUp.isPending} disabled={alert.isBlocked}>
         {text.signUp.submit}

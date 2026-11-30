@@ -34,7 +34,7 @@ describe("LoginCard", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ravi de vous revoir sur Stolos !");
     expect(screen.getByRole("tab", { name: "Connexion" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tabpanel", { name: "Connexion" })).toBeVisible();
-    expect(screen.queryByLabelText("Confirmer le mot de passe")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Confirmez le mot de passe")).not.toBeInTheDocument();
   });
 
   it("switches to sign-up without navigating", async () => {
@@ -46,7 +46,7 @@ describe("LoginCard", () => {
     expect(screen.getByRole("tab", { name: "Inscription" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tab", { name: "Connexion" })).toHaveAttribute("aria-selected", "false");
     expect(screen.getByRole("tabpanel", { name: "Inscription" })).toBeVisible();
-    expect(screen.getByLabelText("Confirmer le mot de passe")).toBeInTheDocument();
+    expect(screen.getByLabelText("Confirmez le mot de passe")).toBeInTheDocument();
   });
 
   it("moves between tabs with the arrow keys", async () => {
@@ -103,7 +103,7 @@ describe("LoginCard", () => {
     await user.click(screen.getByRole("tab", { name: "Inscription" }));
     await user.type(screen.getByLabelText("Adresse courriel"), "new@example.com");
     await user.type(screen.getByLabelText("Mot de passe"), "long-enough");
-    await user.type(screen.getByLabelText("Confirmer le mot de passe"), "long-enough");
+    await user.type(screen.getByLabelText("Confirmez le mot de passe"), "long-enough");
     await user.click(screen.getByRole("button", { name: "Créer mon compte" }));
     expect(onSignedIn).toHaveBeenCalledOnce();
   });

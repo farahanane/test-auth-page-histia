@@ -35,7 +35,8 @@ export interface AccountText {
 }
 
 export interface RecoveryCodeText {
-  instructions: string;
+  /** Heading of the card while a recovery code is used. */
+  title: string;
   label: string;
   submit: string;
   useVerificationCode: string;

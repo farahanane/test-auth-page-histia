@@ -54,15 +54,15 @@ export const SignInForm = ({ text, forgotPasswordHref, notice, onSignedIn, onTwo
   };
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-xl">
-      <TextField
-        label={text.fields.email}
-        type="email"
-        autoComplete="email"
-        errorMessage={getFieldErrorMessage(errors.email?.message, text)}
-        {...form.register("email")}
-      />
-      <div className="flex flex-col gap-sm">
+    <form noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-2xl">
+      <div className="flex flex-col gap-m">
+        <TextField
+          label={text.fields.email}
+          type="email"
+          autoComplete="email"
+          errorMessage={getFieldErrorMessage(errors.email?.message, text)}
+          {...form.register("email")}
+        />
         <PasswordInput
           label={text.fields.password}
           autoComplete="current-password"
@@ -70,7 +70,7 @@ export const SignInForm = ({ text, forgotPasswordHref, notice, onSignedIn, onTwo
           errorMessage={getFieldErrorMessage(errors.password?.message, text)}
           {...form.register("password")}
         />
-        <Button asChild variant="ghostLight" className="self-end">
+        <Button asChild variant="ghostDark" className="mt-s self-start font-medium">
           <Link href={forgotPasswordHref}>{text.signIn.forgotPassword}</Link>
         </Button>
       </div>

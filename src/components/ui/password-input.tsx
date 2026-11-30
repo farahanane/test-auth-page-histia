@@ -15,16 +15,13 @@ export type PasswordInputProps = Omit<
   visibilityLabels: { show: string; hide: string };
 };
 
-const EyeIcon = () => (
+/** Eye icon; crossed out while the password is hidden, as in Figma. */
+const EyeIcon = ({ crossed }: { crossed: boolean }) => (
   <svg aria-hidden width="20" height="20" viewBox="0 0 20 20" fill="none">
-    <path
-      d="M8.33333 10C8.33333 10.442 8.50893 10.866 8.82149 11.1785C9.13405 11.4911 9.55797 11.6667 10 11.6667C10.442 11.6667 10.866 11.4911 11.1785 11.1785C11.4911 10.866 11.6667 10.442 11.6667 10C11.6667 9.55797 11.4911 9.13405 11.1785 8.82149C10.866 8.50893 10.442 8.33333 10 8.33333C9.55797 8.33333 9.13405 8.50893 8.82149 8.82149C8.50893 9.13405 8.33333 9.55797 8.33333 10ZM17.5 10C15.5 13.3333 13 15 10 15C7 15 4.5 13.3333 2.5 10C4.5 6.66667 7 5 10 5C13 5 15.5 6.66667 17.5 10Z"
-      stroke="white"
-      strokeOpacity="0.5"
-      strokeWidth="1.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+    <g stroke="white" strokeOpacity="0.8" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8.33333 10C8.33333 10.442 8.50893 10.866 8.82149 11.1785C9.13405 11.4911 9.55797 11.6667 10 11.6667C10.442 11.6667 10.866 11.4911 11.1785 11.1785C11.4911 10.866 11.6667 10.442 11.6667 10C11.6667 9.55797 11.4911 9.13405 11.1785 8.82149C10.866 8.50893 10.442 8.33333 10 8.33333C9.55797 8.33333 9.13405 8.50893 8.82149 8.82149C8.50893 9.13405 8.33333 9.55797 8.33333 10ZM17.5 10C15.5 13.3333 13 15 10 15C7 15 4.5 13.3333 2.5 10C4.5 6.66667 7 5 10 5C13 5 15.5 6.66667 17.5 10Z" />
+      {crossed && <path d="M3.5 3.5L16.5 16.5" />}
+    </g>
   </svg>
 );
 
@@ -39,17 +36,17 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     const [isVisible, setIsVisible] = useState(false);
 
     return (
-      <div className={cn("flex w-full flex-col gap-4", className)}>
+      <div className={cn("flex w-full flex-col gap-2", className)}>
         <div
           className={cn(
-            "group/password relative rounded-sm bg-black/10 font-display",
+            "group/password relative rounded-md bg-white/5 font-display",
             errorMessage && "bg-danger/5",
           )}
         >
           <fieldset
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute -top-2 inset-x-0 bottom-0 min-w-0 rounded-sm border border-white/40 px-3 transition-colors duration-200 group-hover/password:border-white/60 group-focus-within/password:border-white/60 motion-reduce:transition-none",
+              "pointer-events-none absolute -top-2 inset-x-0 bottom-0 min-w-0 rounded-md border border-white/40 px-4 transition-colors duration-200 group-hover/password:border-white/60 group-focus-within/password:border-white/70 motion-reduce:transition-none",
               errorMessage
                 && "border-danger group-hover/password:border-danger group-focus-within/password:border-danger",
             )}
@@ -70,27 +67,27 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
               [describedBy, errorMessage ? errorId : undefined].filter(Boolean).join(" ") || undefined
             }
             placeholder=" "
-            className="w-full gap-4 px-4 py-2.5"
-            inputClassName="h-7 w-full text-lg leading-7 text-white"
+            className="w-full gap-4 px-5 py-2.5"
+            inputClassName="h-7 w-full text-[length:var(--text-sx)] leading-7 text-white"
             rightElement={
               <Button
                 type="button"
                 variant="ghostMonochrome"
-                className="invisible size-6 items-center justify-center rounded-sm p-0 group-has-[input:not(:placeholder-shown)]/password:visible focus-visible:outline focus-visible:outline-white/60"
+                className="size-6 items-center justify-center rounded-sm p-0 focus-visible:outline focus-visible:outline-white/60"
                 aria-label={isVisible ? visibilityLabels.hide : visibilityLabels.show}
                 aria-pressed={isVisible}
                 aria-controls={inputId}
                 disabled={disabled || readOnly}
                 onClick={() => setIsVisible((visible) => !visible)}
               >
-                <EyeIcon />
+                <EyeIcon crossed={!isVisible} />
               </Button>
             }
           />
           <label
             htmlFor={inputId}
             className={cn(
-              "absolute top-1/2 left-4 origin-left -translate-y-1/2 cursor-text text-lg leading-7 text-white/40 transition-[top,scale,color] duration-200 ease-out group-hover/password:text-white/60 group-has-[input:not(:placeholder-shown)]/password:top-0 group-has-[input:not(:placeholder-shown)]/password:scale-[0.666667] group-has-[input:not(:placeholder-shown)]/password:text-white/60 motion-reduce:transition-none",
+              "absolute top-1/2 left-5 origin-left -translate-y-1/2 cursor-text text-[length:var(--text-sx)] leading-7 text-white/85 transition-[top,scale,color] duration-200 ease-out group-hover/password:text-white group-has-[input:not(:placeholder-shown)]/password:top-0 group-has-[input:not(:placeholder-shown)]/password:scale-[0.857143] group-has-[input:not(:placeholder-shown)]/password:text-white/70 motion-reduce:transition-none",
               errorMessage
                 && "text-danger group-hover/password:text-danger group-has-[input:not(:placeholder-shown)]/password:text-danger",
             )}

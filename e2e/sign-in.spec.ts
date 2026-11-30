@@ -73,7 +73,7 @@ test("sign up creates the account and signs it in", async ({ page }) => {
   await page.getByRole("tab", { name: "Inscription" }).click();
   await page.getByLabel("Adresse courriel").fill(email);
   await page.getByLabel("Mot de passe", { exact: true }).fill(TEST_PASSWORD);
-  await page.getByLabel("Confirmer le mot de passe", { exact: true }).fill(TEST_PASSWORD);
+  await page.getByLabel("Confirmez le mot de passe", { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
   await expect(page).toHaveURL(/\/fr\/account$/);
@@ -85,7 +85,7 @@ test("sign up with a used email shows it under the field", async ({ page }) => {
   await page.getByRole("tab", { name: "Inscription" }).click();
   await page.getByLabel("Adresse courriel").fill("none@example.com");
   await page.getByLabel("Mot de passe", { exact: true }).fill(TEST_PASSWORD);
-  await page.getByLabel("Confirmer le mot de passe", { exact: true }).fill(TEST_PASSWORD);
+  await page.getByLabel("Confirmez le mot de passe", { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
   await expect(page.getByText("Un compte existe déjà avec cette adresse courriel.")).toBeVisible();

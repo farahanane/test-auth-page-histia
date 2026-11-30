@@ -23,7 +23,7 @@ const renderCard = (token: string | null = "tok123") =>
 
 const submit = async (user: ReturnType<typeof userEvent.setup>, password: string, confirmation = password) => {
   await user.type(screen.getByLabelText("Nouveau mot de passe"), password);
-  await user.type(screen.getByLabelText("Confirmer le mot de passe"), confirmation);
+  await user.type(screen.getByLabelText("Confirmez le mot de passe"), confirmation);
   await user.click(screen.getByRole("button", { name: "Enregistrer le mot de passe" }));
 };
 

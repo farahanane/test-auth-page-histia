@@ -35,11 +35,14 @@ const authContent = {
         en: "A code has been sent to your account's email address.",
       }),
       recovery: {
-        instructions: t({ fr: "Saisissez un code de récupération", en: "Enter a recovery code" }),
+        title: t({ fr: "Saisissez un code de récupération", en: "Enter a recovery code" }),
         label: t({ fr: "Code de récupération", en: "Recovery code" }),
         submit: t({ fr: "Valider et se connecter", en: "Confirm and sign in" }),
         useVerificationCode: t({ fr: "Utiliser un code de vérification", en: "Use a verification code" }),
-        hint: t({ fr: "Chaque code est à usage unique.", en: "Each code can only be used once." }),
+        hint: t({
+          fr: "Utilisez l'un des codes de récupération sauvegardés lors de l'activation de la vérification en deux étapes. Chaque code est à usage unique.",
+          en: "Use one of the recovery codes you saved when you turned on two-step verification. Each code can only be used once.",
+        }),
       },
     },
     restartNotices: {
@@ -77,7 +80,7 @@ const authContent = {
     fields: {
       email: t({ fr: "Adresse courriel", en: "Email address" }),
       password: t({ fr: "Mot de passe", en: "Password" }),
-      confirmPassword: t({ fr: "Confirmer le mot de passe", en: "Confirm password" }),
+      confirmPassword: t({ fr: "Confirmez le mot de passe", en: "Confirm password" }),
       showPassword: t({ fr: "Afficher le mot de passe", en: "Show password" }),
       hidePassword: t({ fr: "Masquer le mot de passe", en: "Hide password" }),
     },

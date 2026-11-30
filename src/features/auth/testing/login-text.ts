@@ -20,11 +20,11 @@ export const loginText: LoginText = {
     countdown: "({seconds}s)",
     emailCodeSent: "Un code a été envoyé à l'adresse courriel de votre compte.",
     recovery: {
-      instructions: "Saisissez un code de récupération",
+      title: "Saisissez un code de récupération",
       label: "Code de récupération",
       submit: "Valider et se connecter",
       useVerificationCode: "Utiliser un code de vérification",
-      hint: "Chaque code est à usage unique.",
+      hint: "Utilisez l'un des codes de récupération sauvegardés lors de l'activation de la vérification en deux étapes. Chaque code est à usage unique.",
     },
   },
   restartNotices: {
@@ -43,7 +43,7 @@ export const loginText: LoginText = {
   fields: {
     email: "Adresse courriel",
     password: "Mot de passe",
-    confirmPassword: "Confirmer le mot de passe",
+    confirmPassword: "Confirmez le mot de passe",
     showPassword: "Afficher le mot de passe",
     hidePassword: "Masquer le mot de passe",
   },
